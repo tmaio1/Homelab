@@ -1,0 +1,9 @@
+[Unit]
+Description=Run ThinLinux health checks daily at 8 AM
+
+[Timer]
+OnCalendar=*-*-* 08:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

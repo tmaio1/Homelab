@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Daily health checks for ThinLinux: login summary always, phone push on problems.
+set -uo pipefail
+source /etc/thinlinux-checks.conf
+MOTD=/etc/motd.d/50-thinlinux-checks
+UPDATE_ALERT=50
+problems=()
+
+ssh_fails=$(journalctl -u sshd --since "24 hours ago" -q --no-pager | grep -cE 'Invalid user|Connection closed by authenticating user|Failed (password|publickey)' || true)
+(( ssh_fails > 5 )) && problems+=("$ssh_fails failed SSH logins in 24h")
+
+updates=$(checkupdates 2>/dev/null | wc -l)
+(( updates >= UPDATE_ALERT )) && problems+=("$updates package updates waiting")
+
+disk=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+(( disk >= 80 )) && problems+=("root disk ${disk}% full")
+
+failed_units=$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd ' ')
+[[ -n $failed_units ]] && problems+=("failed services: $failed_units")
+
+mkdir -p /etc/motd.d
+{
+  echo "ThinLinux checks $(date '+%a %b %-d %-I:%M %p'):"
+  echo "  SSH failures 24h: $ssh_fails | updates: $updates | disk: ${disk}% | failed units: ${failed_units:-none}"
+  if ((${#problems[@]})); then printf '  ! %s\n' "${problems[@]}"; else echo "  All clear."; fi
+} > "$MOTD"
+cat "$MOTD"
+
+if ((${#problems[@]})); then
+  msg=$(printf '%s; ' "${problems[@]}")
+  curl -fsS --data-urlencode "message=${msg%; }" "http://127.0.0.1:8123/api/webhook/$WEBHOOK_ID" || echo "push failed" >&2
+fi

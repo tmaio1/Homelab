@@ -1,0 +1,3 @@
+# Copy to /etc/thinlinux-checks.conf (root, mode 600) and put in the real
+# webhook ID from the Home Assistant automation. Never commit the real file.
+WEBHOOK_ID=your-random-webhook-id

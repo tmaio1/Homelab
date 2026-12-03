@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Nightly backup of Home Assistant and AdGuard Home config on ThinLinux.
+set -euo pipefail
+
+SRC=/home/trevor
+DEST=/home/trevor/backups
+KEEP=14
+ARCHIVE="$DEST/thinlinux-$(date +%F_%H%M).tar.gz"
+
+# Make the backup folder if missing: owned by trevor, readable only by trevor.
+install -d -m 700 -o trevor -g trevor "$DEST"
+
+# Stop Home Assistant so its database isn't copied mid-write.
+# The trap starts it again when the script exits, even if tar fails.
+docker stop uptime-kuma homeassistant
+trap 'docker start homeassistant uptime-kuma ' EXIT
+
+tar -czf "$ARCHIVE" -C "$SRC" homeassistant adguard/compose.yaml adguard/conf uptime-kuma
+chown trevor:trevor "$ARCHIVE"
+chmod 600 "$ARCHIVE"
+
+# Keep only the newest $KEEP archives.
+ls -1t "$DEST"/thinlinux-*.tar.gz | tail -n +$((KEEP + 1)) | xargs -r rm --
+
+echo "Backup written: $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1))"

@@ -1,0 +1,9 @@
+[Unit]
+Description=Ping healthchecks.io so it knows ThinLinux is up
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/thinlinux-heartbeat.env
+ExecStart=/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${PING_URL}

@@ -1,0 +1,24 @@
+# Data comes back from backups, never from git
+**/data/
+services/homeassistant/config/
+services/adguard/conf/
+services/adguard/work/
+services/paperless/media/
+services/paperless/consume/
+services/paperless/export/
+services/paperless/redisdata/
+
+# Secrets: only *.example versions are committed
+.env
+*.env
+!*.env.example
+*.conf
+!*.conf.example
+secrets.yaml
+.storage/
+
+# Backup archives
+*.tar.gz
+
+# Homepage writes logs into its config folder
+services/homepage/config/logs/
