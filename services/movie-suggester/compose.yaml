@@ -1,0 +1,28 @@
+# Movie suggester page on port 8766 (LAN and Tailscale).
+# The code is in the private repo tmaio1/movie-suggester, which prepare.sh
+# clones into ./app. Your ratings, TMDB key and the page's key live in ./data.
+# Plain Python with no packages, so no image to build: updates are a git pull
+# and a restart.
+services:
+  movie-suggester:
+    image: python:3.13-alpine
+    container_name: movie-suggester
+    restart: unless-stopped
+    network_mode: host
+    user: "1000:1000"            # trevor's uid:gid, so files in ./data stay yours
+    working_dir: /app
+    command: ["python", "/app/ui.py", "--host", "0.0.0.0", "--port", "8766"]
+    environment:
+      - HOME=/data               # config, library and cache go under ./data
+      - MOVIES_UI_DIR=/data      # the page key too, so ./app can stay read-only
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+      - /etc/localtime:/etc/localtime:ro   # local date, for the season picker
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8766/health', timeout=3)"]
+      interval: 1m
+      timeout: 5s
+      retries: 3

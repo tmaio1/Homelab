@@ -10,6 +10,7 @@ services/<name>/         one folder per service, copied to ~/<name> on ThinLinux
   homeassistant/         Home Assistant (port 8123)
   adguard/               AdGuard Home (DNS 53, UI 80)
   uptime-kuma/           Uptime Kuma (3001, Tailscale only)
+  movie-suggester/       movie picker page (8766, home network and Tailscale)
 host/
   bin/                   thinlinux-backup, thinlinux-checks
   systemd/               backup, checks and heartbeat services and timers
@@ -37,6 +38,7 @@ cd Homelab
 
 1. Make `services/<name>/compose.yaml`. Use `network_mode: host` like the others.
 2. If it needs secrets, put them in `.env` and commit only `.env.example`.
+   If it needs something fetched first (like code from a private repo), add an executable `prepare.sh`; `setup.sh` runs it before starting the service.
 3. Add `<name>` to `SERVICES` in `setup.sh`.
 4. Add its data folder to `host/bin/thinlinux-backup` so it gets backed up.
 5. Commit and push.
@@ -47,6 +49,7 @@ These live only on ThinLinux and are git-ignored:
 
 - `/etc/thinlinux-checks.conf`: the Home Assistant webhook ID for alerts
 - `/etc/thinlinux-heartbeat.env`: the healthchecks.io ping URL
+- `~/.ssh/movies_deploy`: the read-only deploy key for the private movie-suggester repo (make a new one on a rebuild)
 - any service's `.env`
 - service data (`config/`, `conf/`, `data/` and similar), which holds tokens and password hashes
 

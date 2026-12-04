@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Nightly backup of Home Assistant and AdGuard Home config on ThinLinux.
+# Nightly backup of ThinLinux service data (Home Assistant, AdGuard Home,
+# Uptime Kuma, movie suggester).
 set -euo pipefail
 
 SRC=/home/trevor
@@ -15,7 +16,11 @@ install -d -m 700 -o trevor -g trevor "$DEST"
 docker stop uptime-kuma homeassistant
 trap 'docker start homeassistant uptime-kuma ' EXIT
 
-tar -czf "$ARCHIVE" -C "$SRC" homeassistant adguard/compose.yaml adguard/conf uptime-kuma
+# movie-suggester: just its data (ratings, TMDB key); the code is in GitHub
+# and the TMDB cache refills itself.
+tar -czf "$ARCHIVE" -C "$SRC" --exclude=movie-suggester/data/.cache \
+  homeassistant adguard/compose.yaml adguard/conf uptime-kuma \
+  movie-suggester/data
 chown trevor:trevor "$ARCHIVE"
 chmod 600 "$ARCHIVE"
 

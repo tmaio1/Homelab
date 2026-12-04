@@ -11,7 +11,7 @@ BACKUP="${1:-}"
 
 # Services to deploy. Each name is a folder in services/ and in ~.
 # Adding a service: add its folder, add its name here, commit, push.
-SERVICES=(homeassistant adguard uptime-kuma)
+SERVICES=(homeassistant adguard uptime-kuma movie-suggester)
 
 sudo -v   # ask for the sudo password once, up front
 
@@ -54,6 +54,12 @@ for s in "${SERVICES[@]}"; do
   cp -r "$REPO/services/$s/." "$HOME_DIR/$s/"
   if [[ -f $HOME_DIR/$s/.env.example && ! -f $HOME_DIR/$s/.env ]]; then
     echo "!! $s needs ~/$s/.env (see .env.example). Skipping it for now."
+    continue
+  fi
+  # A service with prepare.sh fetches what it needs first (movie-suggester
+  # clones its private code repo). If that fails, skip it and say why.
+  if [[ -x $HOME_DIR/$s/prepare.sh ]] && ! "$HOME_DIR/$s/prepare.sh"; then
+    echo "!! $s: prepare.sh failed. See services/$s/README.md. Skipping it for now."
     continue
   fi
   (cd "$HOME_DIR/$s" && sudo docker compose up -d)

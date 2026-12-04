@@ -22,3 +22,6 @@ secrets.yaml
 
 # Homepage writes logs into its config folder
 services/homepage/config/logs/
+
+# Movie suggester code is cloned from its own private repo
+services/movie-suggester/app/
