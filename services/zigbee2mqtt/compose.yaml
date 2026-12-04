@@ -1,0 +1,22 @@
+# Zigbee2MQTT on ThinLinux: lives in ~/zigbee2mqtt
+# Host network like the other services. The frontend on 8080 is not in the
+# firewalld public zone, so it is reachable over Tailscale only.
+services:
+  zigbee2mqtt:
+    image: ghcr.io/koenkk/zigbee2mqtt:2
+    container_name: zigbee2mqtt
+    restart: unless-stopped
+    network_mode: host
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    devices:
+      # The dongle's stable path, set in .env; inside the container it is /dev/zigbee
+      - ${ZIGBEE_ADAPTER:?set ZIGBEE_ADAPTER in .env}:/dev/zigbee
+    volumes:
+      - ./data:/app/data              # configuration.yaml, database, network backup
+      - /run/udev:/run/udev:ro        # lets Zigbee2MQTT read the adapter's USB info
+    environment:
+      TZ: America/New_York
+      Z2M_ONBOARD_NO_SERVER: "1"      # never open the unauthenticated setup page

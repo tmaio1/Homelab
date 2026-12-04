@@ -14,6 +14,8 @@ services/paperless/redisdata/
 !*.env.example
 *.conf
 !*.conf.example
+!services/mosquitto/mosquitto.conf
+services/mosquitto/auth/
 secrets.yaml
 .storage/
 

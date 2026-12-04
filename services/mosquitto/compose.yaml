@@ -1,0 +1,17 @@
+# Mosquitto MQTT broker on ThinLinux: lives in ~/mosquitto
+# Host network like the other services. Port 1883 is not in the firewalld
+# public zone, so only this box and Tailscale can reach it.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: unless-stopped
+    network_mode: host
+    deploy:
+      resources:
+        limits:
+          memory: 64M                 # a tiny broker; uses a few MB
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./auth:/mosquitto/auth        # password file (never in git)
+      - ./data:/mosquitto/data        # retained messages
